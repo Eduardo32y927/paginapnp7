@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Plataforma Anticorrupción - PNP Ica</title>
+  <style>
+    :root{
+      --accent:#d9534f;
+      --accent-dark:#c9302c;
+      --blue1:#0d6efd;
+      --blue2:#0047b3;
+      --green1:#28a745;
+      --bg:#f1f5f9;
+      --card:#ffffff;
+      --radius:14px;
+      --maxWide:1100px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: "Segoe UI", Roboto, Arial, sans-serif;
+      background:var(--bg);
+      color:#222;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+
+    header{
+      display:flex;
+      align-items:center;
+      gap:16px;
+      padding:14px 20px;
+      background:linear-gradient(90deg,var(--accent),var(--accent-dark));
+      color:white;
+      box-shadow:0 6px 18px rgba(0,0,0,0.12);
+    }
+    header .logo{
+      width:44px;height:44px;border-radius:8px;
+      background:rgba(255,255,255,0.15);
+      display:flex;align-items:center;justify-content:center;font-weight:700;
+      box-shadow:inset 0 -4px 10px rgba(0,0,0,0.08);
+    }
+    header h1{ font-size:1.1rem; margin:0; letter-spacing:0.3px; }
+
+    main{ display:flex; justify-content:center; padding:30px; }
+    .container{ width:100%; max-width:var(--maxWide); }
+
+    /* Pantallas (ocultar/mostrar) */
+    .pantalla{ display:none; min-height:66vh; align-items:center; justify-content:center; }
+    .activa{ display:flex; }
+
+    /* INICIO: full-screen banner */
+    #inicio {
+      background:
+        linear-gradient(0deg, rgba(0,0,0,0.45), rgba(0,0,0,0.25)),
+        url("Captura%20de%20pantalla%202025-09-18%20183108.png") center/cover no-repeat;
+      /* fallback if local has spaces */
+      background-image: url("Captura de pantalla 2025-09-18 183108.png"), url("https://i.ibb.co/Xs4bq3b/stop-corruption.png");
+      color:white;
+      text-align:center;
+      padding:60px 20px;
+      border-radius:12px;
+      margin-bottom:22px;
+    }
+    #inicio .card{
+      background: rgba(255,255,255,0.06);
+      padding:28px; border-radius:12px; display:inline-block;
+      box-shadow:0 8px 30px rgba(0,0,0,0.5);
+    }
+    #inicio h2{ font-size:2rem; margin:0 0 12px; color:#fff; }
+    #inicio p{ margin:0 0 18px; opacity:0.95; }
+
+    /* Selection page */
+    .choice-grid{ display:flex; gap:18px; justify-content:center; flex-wrap:wrap; margin-top:18px; }
+    .choice{
+      width:320px; min-height:180px; border-radius:12px; background:var(--card); padding:18px;
+      box-shadow:0 10px 30px rgba(0,0,0,0.08); cursor:pointer; display:flex; flex-direction:column;
+      justify-content:space-between; transition:transform .18s ease, box-shadow .18s ease;
+    }
+    .choice:hover{ transform:translateY(-6px); box-shadow:0 14px 40px rgba(0,0,0,0.12); }
+    .choice h3{ margin:0; color:var(--accent); }
+    .choice p{ margin:8px 0 0; color:#444; }
+
+    /* Form style (big) */
+    .form-wrap{ display:flex; justify-content:center; margin-top:18px; }
+    form.card{
+      width:90%; max-width:900px; background:var(--card); padding:30px; border-radius:var(--radius);
+      box-shadow:0 10px 30px rgba(0,0,0,0.08);
+    }
+    form.card h2{ margin:0 0 8px; color:var(--accent); }
+    .row{ display:flex; gap:14px; }
+    .col{ flex:1; }
+    label{ display:block; font-weight:700; margin:12px 0 6px; font-size:0.95rem; }
+    input[type="text"], input[type="email"], input[type="number"], select, textarea {
+      width:100%; padding:12px 14px; border-radius:10px; border:1px solid #d8dbe0; font-size:1rem;
+      background: #fff;
+    }
+    textarea{ min-height:120px; resize:vertical; }
+
+    .btn{
+      display:inline-block; padding:12px 20px; border-radius:10px; border:none; cursor:pointer; font-weight:800;
+      background:linear-gradient(90deg,var(--accent),var(--accent-dark)); color:#fff; box-shadow:0 8px 26px rgba(217,83,79,0.25);
+      transition:transform .12s ease;
+    }
+    .btn:hover{ transform:translateY(-4px); }
+
+    /* Cases grid: big cards */
+    .cases-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:18px; margin-top:18px; }
+    .case-card{
+      background:linear-gradient(180deg,#ffffff,#fbfbfd); border-radius:12px; padding:18px; box-shadow:0 10px 30px rgba(20,20,20,0.06);
+      cursor:pointer; transition:transform .14s ease, box-shadow .14s ease;
+    }
+    .case-card:hover{ transform:translateY(-6px); box-shadow:0 18px 40px rgba(20,20,20,0.09); }
+    .case-card h4{ margin:0 0 8px; color:var(--accent); }
+    .case-card p{ margin:0 0 10px; color:#444; }
+    .case-meta{ font-size:0.88rem; color:#666; margin-bottom:10px; }
+
+    .denunciado-badge{
+      display:inline-block; padding:6px 10px; background:#223; color:#fff; border-radius:8px; font-weight:700; font-size:0.85rem;
+    }
+
+    /* Footer */
+    footer{ text-align:center; padding:18px; color:#666; font-size:0.9rem; }
+
+    /* Responsive tweaks */
+    @media (max-width:900px){
+      .row{ flex-direction:column; }
+      .choice{ width:92%; }
+      .form-wrap{ padding:12px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">PNP</div>
+    <h1>Plataforma Anticorrupción — Región Ica (demo)</h1>
+  </header>
+
+  <main>
+    <div class="container">
+
+      <!-- INICIO -->
+      <section id="inicio" class="pantalla activa">
+        <div class="card">
+          <h2>¡ALZAMOS LA VOZ CONTRA LA CORRUPCIÓN!</h2>
+          <p>Plataforma demo para que policías honestos y ciudadanos registren casos y evidencias — región Ica.</p>
+          <div style="text-align:center; margin-top:14px;">
+            <button class="btn" onclick="mostrarPantalla('seleccion')">EMPEZAR</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SELECCIÓN -->
+      <section id="seleccion" class="pantalla">
+        <div style="width:100%; text-align:center;">
+          <h2>¿Quién denuncia?</h2>
+          <div class="choice-grid" role="list">
+            <div class="choice" onclick="mostrarPantalla('registroPolicia')">
+              <div>
+                <h3>👮 Policía (registro)</h3>
+                <p>Regístrate como miembro de la PNP. Solo policías registrados pueden denunciar desde su sector.</p>
+              </div>
+              <div style="text-align:right;"><button class="btn">Soy Policía</button></div>
+            </div>
+
+            <div class="choice" onclick="mostrarPantalla('ciudadano')">
+              <div>
+                <h3>👤 Ciudadano</h3>
+                <p>Denuncia como ciudadano: indica lugar, policía (si lo conoces) y sube evidencia.</p>
+              </div>
+              <div style="text-align:right;"><button class="btn">Soy Ciudadano</button></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- REGISTRO POLICIA -->
+      <section id="registroPolicia" class="pantalla">
+        <div class="form-wrap">
+          <form id="formPolicia" class="card" onsubmit="return registrarPolicia(event)">
+            <h2>Registro - Policía</h2>
+            <div class="row">
+              <div class="col">
+                <label for="polNombre">Nombre completo</label>
+                <input id="polNombre" type="text" placeholder="Ej. Juan Pérez" required>
+              </div>
+              <div class="col">
+                <label for="polCorreo">Correo institucional</label>
+                <input id="polCorreo" type="email" placeholder="ejemplo@pnp.gob.pe" required>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col">
+                <label for="polEdad">Edad</label>
+                <input id="polEdad" type="number" min="18" max="80" placeholder="Ej. 35" required>
+              </div>
+              <div class="col">
+                <label for="polRegion">Región (donde trabaja)</label>
+                <select id="polRegion" required>
+                  <option value="">Seleccione</option>
+                  <option>Ica</option><option>Pisco</option><option>Chincha</option><option>Nasca</option><option>Palpa</option>
+                </select>
+              </div>
+            </div>
+
+            <label for="polSector">Sector de la PNP</label>
+            <select id="polSector" required>
+              <option value="">Selecciona sector</option>
+              <option value="transito">Tránsito</option>
+              <option value="comisaria">Comisaría</option>
+              <option value="investigacion">Investigación</option>
+              <option value="antidrogas">Antidrogas</option>
+              <option value="criminalistica">Criminalística</option>
+              <option value="serenazgo">Serenazgo</option>
+              <option value="otros">Otros</option>
+            </select>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px;">
+              <button class="btn" type="submit">Registrarme</button>
+              <button class="btn" type="button" onclick="mostrarPantalla('seleccion')" style="background:linear-gradient(90deg,#6c757d,#495057)">Volver</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- CASOS POLICIA -->
+      <section id="casosPolicia" class="pantalla">
+        <div style="width:100%;">
+          <h2 style="color:var(--blue1)">Casos relacionados — Sector seleccionado</h2>
+          <div id="listaCasosPolicia" class="cases-grid"></div>
+          <div style="margin-top:18px; text-align:center;">
+            <button class="btn" onclick="mostrarPantalla('registroPolicia')" style="background:linear-gradient(90deg,#6c757d,#495057)">Volver</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- DENUNCIA POLICIA -->
+      <section id="denunciaPolicia" class="pantalla">
+        <div class="form-wrap">
+          <form id="formDenunciaPolicia" class="card" onsubmit="return enviarDenunciaPolicia(event)">
+            <h2>Denuncia (Policía)</h2>
+
+            <label>Caso seleccionado</label>
+            <input id="denCasoTitulo" type="text" readonly>
+
+            <label for="acusadoNombre">Nombre del policía acusado</label>
+            <input id="acusadoNombre" type="text" placeholder="Ej. Pedro García" required>
+
+            <label for="acusadoEdad">Edad (si se conoce)</label>
+            <input id="acusadoEdad" type="number" min="16" max="100" placeholder="Opcional">
+
+            <label for="denLugar">Lugar del incidente</label>
+            <input id="denLugar" type="text" placeholder="Ej. Av. Perú, Ica" required>
+
+            <label for="denDetalle">Descripción detallada y pruebas</label>
+            <textarea id="denDetalle" placeholder="Describe lo ocurrido, fechas, testigos..." required></textarea>
+
+            <label>Adjuntar evidencia (fotos/documentos)</label>
+            <input id="denFiles" type="file" multiple accept="image/*,.pdf">
+
+            <div style="display:flex; gap:12px; margin-top:12px; justify-content:flex-end;">
+              <button class="btn" type="submit">Enviar denuncia</button>
+              <button class="btn" type="button" onclick="mostrarPantalla('casosPolicia')" style="background:linear-gradient(90deg,#6c757d,#495057)">Volver</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- FORM CIUDADANO -->
+      <section id="ciudadano" class="pantalla">
+        <div class="form-wrap">
+          <form id="formCiudadano" class="card" onsubmit="return procesarCiudadano(event)">
+            <h2>Denuncia Ciudadana</h2>
+
+            <div class="row">
+              <div class="col">
+                <label>Nombre completo</label>
+                <input id="ciuNombre" type="text" required>
+              </div>
+              <div class="col">
+                <label>Edad</label>
+                <input id="ciuEdad" type="number" required>
+              </div>
+            </div>
+
+            <label>Lugar donde ocurrió</label>
+            <input id="ciuLugar" type="text" required>
+
+            <label>¿Nombre del policía?</label>
+            <select id="ciuSabePol" required>
+              <option value="">Seleccione</option>
+              <option value="no">No sé</option>
+              <option value="si">Sí, lo ingresaré</option>
+            </select>
+
+            <label>Nombre del policía (opcional)</label>
+            <input id="ciuPolNombre" type="text">
+
+            <label>Sector donde ocurrió</label>
+            <select id="ciuSector" required>
+              <option value="">Seleccione sector</option>
+              <option value="transito">Tránsito</option>
+              <option value="comisaria">Comisaría</option>
+              <option value="investigacion">Investigación</option>
+              <option value="antidrogas">Antidrogas</option>
+              <option value="criminalistica">Criminalística</option>
+              <option value="serenazgo">Serenazgo</option>
+              <option value="otros">Otros</option>
+            </select>
+
+            <label>Describe lo ocurrido</label>
+            <textarea id="ciuDetalle" required></textarea>
+
+            <label>Adjuntar evidencia (fotos/documentos)</label>
+            <input id="ciuFiles" type="file" multiple accept="image/*,.pdf">
+
+            <div style="display:flex; gap:12px; margin-top:12px; justify-content:flex-end;">
+              <button class="btn" type="submit">Siguiente — Ver casos</button>
+              <button class="btn" type="button" onclick="mostrarPantalla('seleccion')" style="background:linear-gradient(90deg,#6c757d,#495057)">Cancelar</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- CASOS CIUDADANO -->
+      <section id="casosCiudadano" class="pantalla">
+        <div style="width:100%;">
+          <h2 style="color:var(--green1)">Casos relacionados</h2>
+          <div id="listaCasosCiudadano" class="cases-grid"></div>
+          <div style="text-align:center; margin-top:18px;">
+            <button class="btn" onclick="mostrarPantalla('gracias')">Finalizar</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- GRACIAS -->
+      <section id="gracias" class="pantalla">
+        <div style="text-align:center; padding:28px; background:linear-gradient(90deg,#fff,#fff); border-radius:12px;">
+          <h2 style="color:var(--accent)">¡Gracias!</h2>
+          <p>Tu denuncia ha sido registrada (demo). En una plataforma real, la información sería enviada a un servidor seguro y gestionada por autoridades competentes.</p>
+          <div style="margin-top:18px;">
+            <button class="btn" onclick="mostrarPantalla('inicio')">Volver al inicio</button>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer>
+    © Demo educativa — Plataforma Anticorrupción (PNP Ica) — Datos simulados
+  </footer>
+
+  <script>
+    // Datos de ejemplo por sector
+    const casosPorSector = {
+      transito: [
+        { id: 1, titulo: "Sobornos a conductores", desc: "Oficiales cobraban coimas para evitar papeletas.", lugar:"Vía costera", fecha:"2025-03-12", denunciado:false },
+        { id: 2, titulo: "Licencias falsas", desc: "Entrega irregular de licencias de conducir.", lugar:"Oficina regional", fecha:"2024-10-20", denunciado:false },
+        { id: 3, titulo: "Cobros en operativos", desc: "Pagos ilegales en operativos nocturnos.", lugar:"Panamericana Sur", fecha:"2025-01-18", denunciado:false },
+        { id: 4, titulo: "Uso indebido de grúas", desc: "Retiro de autos solo con sobornos.", lugar:"Ica - Km 210", fecha:"2024-12-02", denunciado:false }
+      ],
+      comisaria: [
+        { id: 11, titulo: "Desvío de fondos", desc: "Uso personal de dinero de la comisaría.", lugar:"Comisaría Ica", fecha:"2024-11-05", denunciado:false },
+        { id: 12, titulo: "Protección a delincuentes", desc: "Liberación de detenidos a cambio de dinero.", lugar:"Comisaría Pisco", fecha:"2025-02-28", denunciado:false },
+        { id: 13, titulo: "Papeletas anuladas", desc: "Borrado de multas con pagos ilegales.", lugar:"Oficina administrativa", fecha:"2024-09-12", denunciado:false },
+        { id: 14, titulo: "Mal uso de recursos", desc: "Gasolina de patrulleros usada para fines personales.", lugar:"Almacén", fecha:"2024-08-07", denunciado:false }
+      ],
+      investigacion: [
+        { id: 21, titulo: "Alteración de pruebas", desc: "Manipulación de evidencias en investigaciones.", lugar:"Dep. Investigaciones", fecha:"2024-07-01", denunciado:false },
+        { id: 22, titulo: "Casos archivados", desc: "Archivos de casos importantes a cambio de dinero.", lugar:"Oficina central", fecha:"2024-06-10", denunciado:false },
+        { id: 23, titulo: "Venta de información", desc: "Datos internos filtrados a delincuentes.", lugar:"Sede regional", fecha:"2025-01-09", denunciado:false },
+        { id: 24, titulo: "Falsificación de informes", desc: "Reportes manipulados para favorecer a implicados.", lugar:"Unidad", fecha:"2024-11-22", denunciado:false }
+      ],
+      antidrogas:[
+        { id:31, titulo:"Protección a narcotraficantes", desc:"Agentes liberaban cargamentos ilegales.", lugar:"Puerto", fecha:"2024-05-02", denunciado:false },
+        { id:32, titulo:"Venta de droga incautada", desc:"Parte de la droga decomisada terminaba en el mercado.", lugar:"Almacén", fecha:"2024-09-13", denunciado:false },
+        { id:33, titulo:"Sobornos en operativos", desc:"Operativos filtrados a cambio de dinero.", lugar:"Puestos de control", fecha:"2025-02-05", denunciado:false },
+        { id:34, titulo:"Falsos positivos", desc:"Inculpación de inocentes para mostrar resultados.", lugar:"Falsa detención", fecha:"2023-12-01", denunciado:false }
+      ],
+      criminalistica:[
+        { id:41, titulo:"Manipulación de ADN", desc:"Pruebas adulteradas en casos clave.", lugar:"Laboratorio", fecha:"2024-04-17", denunciado:false },
+        { id:42, titulo:"Pérdida de evidencias", desc:"Evidencias desaparecían misteriosamente.", lugar:"Archivo", fecha:"2024-08-20", denunciado:false },
+        { id:43, titulo:"Informes falsos", desc:"Se fabricaban peritajes para favorecer culpables.", lugar:"Centro forense", fecha:"2024-10-30", denunciado:false },
+        { id:44, titulo:"Corrupción en peritajes", desc:"Cobros por alterar resultados de pruebas.", lugar:"Laboratorio central", fecha:"2025-01-16", denunciado:false }
+      ],
+      serenazgo:[
+        { id:51, titulo:"Extorsión a vecinos", desc:"Cobros ilegales por 'protección'.", lugar:"Barrios", fecha:"2024-03-10", denunciado:false },
+        { id:52, titulo:"Abuso de poder", desc:"Agresiones a ciudadanos sin justificación.", lugar:"Calles", fecha:"2024-06-21", denunciado:false },
+        { id:53, titulo:"Colusión con delincuentes", desc:"Protegían a bandas locales.", lugar:"Sector X", fecha:"2025-02-11", denunciado:false },
+        { id:54, titulo:"Mal uso de vehículos", desc:"Patrulleros usados para fines personales.", lugar:"Garaje", fecha:"2024-09-03", denunciado:false }
+      ],
+      otros:[
+        { id:61, titulo:"Caso general A", desc:"Ejemplo de corrupción.", lugar:"Varios", fecha:"2024-01-01", denunciado:false },
+        { id:62, titulo:"Caso general B", desc:"Ejemplo de corrupción B.", lugar:"Varios", fecha:"2023-10-05", denunciado:false },
+        { id:63, titulo:"Caso general C", desc:"Ejemplo de corrupción C.", lugar:"Varios", fecha:"2024-02-12", denunciado:false },
+        { id:64, titulo:"Caso general D", desc:"Ejemplo de corrupción D.", lugar:"Varios", fecha:"2024-05-25", denunciado:false }
+      ]
+    };
+
+    // Estado
+    let registeredPolice = null;   // { nombre, correo, edad, region, sector }
+    let selectedCase = null;
+    let denuncias = []; // guardaremos denuncias en memoria (demo)
+
+    function mostrarPantalla(id){
+      document.querySelectorAll('.pantalla').forEach(s => s.classList.remove('activa'));
+      document.getElementById(id).classList.add('activa');
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
+
+    // POLICIA: registrar y mostrar casos del sector
+    function registrarPolicia(e){
+      if(e) e.preventDefault();
+      const nombre = document.getElementById('polNombre').value.trim();
+      const correo = document.getElementById('polCorreo').value.trim();
+      const edad = document.getElementById('polEdad').value.trim();
+      const region = document.getElementById('polRegion').value;
+      const sector = document.getElementById('polSector').value;
+      if(!nombre || !correo || !edad || !region || !sector){
+        alert('Completa todos los datos del registro.');
+        return false;
+      }
+      registeredPolice = { nombre, correo, edad, region, sector };
+      renderCasosForPolice(sector);
+      mostrarPantalla('casosPolicia');
+      return false;
+    }
+
+    function renderCasosForPolice(sector){
+      const container = document.getElementById('listaCasosPolicia');
+      container.innerHTML = '';
+      const list = casosPorSector[sector] || [];
+      list.forEach(c => {
+        const el = document.createElement('div');
+        el.className = 'case-card';
+        el.innerHTML = `
+          <div class="case-meta">Lugar: ${escapeHtml(c.lugar)} • Fecha: ${c.fecha}</div>
+          <h4>${escapeHtml(c.titulo)}</h4>
+          <p>${escapeHtml(c.desc)}</p>
+          <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:10px;">
+            ${c.denunciado ? '<span style="background:#222;color:#fff;padding:8px 10px;border-radius:8px;font-weight:700">Denunciado</span>' :
+            `<button class="btn" onclick="seleccionarCaso(${c.id},'${sector}')">Seleccionar & Denunciar</button>`}
+          </div>
+        `;
+        container.appendChild(el);
+      });
+    }
+
+    function seleccionarCaso(id, sector){
+      selectedCase = (casosPorSector[sector] || []).find(x=>x.id===id);
+      if(!selectedCase){ alert('Error al seleccionar caso'); return; }
+      // rellenar título y lugar en el formulario de denuncia
+      document.getElementById('denCasoTitulo').value = selectedCase.titulo + " — " + selectedCase.lugar;
+      document.getElementById('denLugar').value = selectedCase.lugar || '';
+      mostrarPantalla('denunciaPolicia');
+    }
+
+    function enviarDenunciaPolicia(e){
+      if(e) e.preventDefault();
+      if(!registeredPolice){ alert('Debes registrarte como policía antes de denunciar.'); mostrarPantalla('registroPolicia'); return false; }
+      const acusado = document.getElementById('acusadoNombre').value.trim();
+      const acusadoEdad = document.getElementById('acusadoEdad').value.trim();
+      const lugar = document.getElementById('denLugar').value.trim();
+      const detalle = document.getElementById('denDetalle').value.trim();
+      const files = document.getElementById('denFiles').files;
+
+      if(!acusado || !lugar || !detalle){ alert('Completa los campos obligatorios.'); return false; }
+
+      const nueva = {
+        id: Date.now(),
+        tipo: 'policia',
+        denunciante: registeredPolice,
+        casoRelacionado: selectedCase ? selectedCase.id : null,
+        acusado, acusadoEdad, lugar, detalle,
+        filesCount: files.length,
+        fecha: new Date().toISOString()
+      };
+      denuncias.push(nueva);
+
+      // marcar caso como denunciado si viene de casos
+      if(selectedCase){
+        // find and mark
+        for(const s in casosPorSector){
+          const found = casosPorSector[s].find(x=>x.id===selectedCase.id);
+          if(found){ found.denunciado = true; break; }
+        }
+      }
+
+      // limpiar y mostrar gracias
+      document.getElementById('formDenunciaPolicia').reset();
+      selectedCase = null;
+      mostrarPantalla('gracias');
+      return false;
+    }
+
+    // CIUDADANO: procesar y mostrar casos del sector elegido
+    function procesarCiudadano(e){
+      if(e) e.preventDefault();
+      const nombre = document.getElementById('ciuNombre').value.trim();
+      const edad = document.getElementById('ciuEdad').value.trim();
+      const lugar = document.getElementById('ciuLugar').value.trim();
+      const sabe = document.getElementById('ciuSabePol').value;
+      const polNombre = document.getElementById('ciuPolNombre').value.trim();
+      const sector = document.getElementById('ciuSector').value;
+      const detalle = document.getElementById('ciuDetalle').value.trim();
+      const files = document.getElementById('ciuFiles').files;
+
+      if(!nombre || !edad || !lugar || !sector || !detalle){ alert('Completa todos los campos.'); return false; }
+
+      // Guardar denuncia ciudadana preliminar (demo)
+      denuncias.push({
+        id: Date.now(),
+        tipo:'ciudadano',
+        denunciante:{nombre, edad},
+        polNombre: polNombre || (sabe==='no' ? 'No sabe' : ''),
+        sector, lugar, detalle, filesCount: files.length, fecha: new Date().toISOString()
+      });
+
+      // mostrar casos relacionados
+      renderCasosForCitizen(sector);
+      mostrarPantalla('casosCiudadano');
+      return false;
+    }
+
+    function renderCasosForCitizen(sector){
+      const container = document.getElementById('listaCasosCiudadano');
+      container.innerHTML = '';
+      const list = casosPorSector[sector] || [];
+      list.forEach(c=>{
+        const el = document.createElement('div');
+        el.className = 'case-card';
+        el.innerHTML = `
+          <div class="case-meta">Lugar: ${escapeHtml(c.lugar)} • Fecha: ${c.fecha}</div>
+          <h4>${escapeHtml(c.titulo)}</h4>
+          <p>${escapeHtml(c.desc)}</p>
+          <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:8px;">
+            ${c.denunciado ? '<span style="background:#222;color:#fff;padding:8px 10px;border-radius:8px;font-weight:700">Denunciado</span>' :
+            `<button class="btn" onclick="abrirDenunciaCiudadano(${c.id})">Denunciar relacionado</button>`}
+          </div>
+        `;
+        container.appendChild(el);
+      });
+    }
+
+    function abrirDenunciaCiudadano(caseId){
+      // For demo: open gracias screen after click (could open a form similar to police)
+      // We'll mark case as denunciado and show thanks
+      // find in all sectors
+      for(const s in casosPorSector){
+        const f = casosPorSector[s].find(x=>x.id===caseId);
+        if(f){ f.denunciado = true; break; }
+      }
+      mostrarPantalla('gracias');
+    }
+
+    // util
+    function escapeHtml(str){
+      if(!str) return '';
+      return String(str).replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]));
+    }
+
+    // inicial: mostrar inicio
+    mostrarPantalla('inicio');
+  </script>
+</body>
+</html>
